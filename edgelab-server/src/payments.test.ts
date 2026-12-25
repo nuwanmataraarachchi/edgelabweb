@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {MockKokoProvider} from './payments';
+test('mock Koko returns a demo reference without a provider redirect',async()=>{delete process.env.KOKO_MOCK_RESULT;const result=await new MockKokoProvider().initiate({orderId:'order-12345678',amount:999});assert.equal(result.status,'SUCCEEDED');assert.match(result.reference,/^DEMO-/);assert.equal(result.redirectUrl,undefined)});
+test('mock Koko supports an explicit failed sandbox result',async()=>{process.env.KOKO_MOCK_RESULT='failed';const result=await new MockKokoProvider().initiate({orderId:'order-12345678',amount:999});assert.equal(result.status,'FAILED');delete process.env.KOKO_MOCK_RESULT)});

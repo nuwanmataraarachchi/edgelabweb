@@ -1,0 +1,13 @@
+{
+  "name": "edgelab-web",
+  "private": true,
+  "workspaces": ["edgelab-client", "edgelab-server"],
+  "scripts": {
+    "dev": "concurrently -n web,api -c cyan,magenta \"npm run dev -w edgelab-client\" \"npm run dev -w edgelab-server\"",
+    "dev:web": "npm run dev -w edgelab-client",
+    "dev:api": "npm run dev -w edgelab-server",
+    "build": "npm run build -w edgelab-client && npm run build -w edgelab-server",
+    "test": "npm run test -w edgelab-server"
+  },
+  "devDependencies": { "concurrently": "^9.1.2" }
+}

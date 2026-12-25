@@ -1,0 +1,25 @@
+import {PrismaClient} from '@prisma/client';const db=new PrismaClient();
+const rows=[
+ ['EdgeLab Signature Tee','edgelab-signature-tee','Apparel',8900,'EL-TEE-01','Heavyweight everyday cotton tee with a considered fit.','photo-1521572163474-6864f9cf17ab',28,true],
+ ['Market Structure Hoodie','market-structure-hoodie','Apparel',18900,'EL-HOD-02','Soft fleece hoodie for early sessions and late reviews.','photo-1556821840-3a63f95609a7',14,true],
+ ['Bull & Bear T-Shirt','bull-and-bear-tee','Apparel',9500,'EL-TEE-02','Original market graphic printed on substantial cotton.','photo-1503342217505-b0a15ec3261c',21,false],
+ ['Trader Mindset Cap','trader-mindset-cap','Apparel',6800,'EL-CAP-01','Low profile cap finished with restrained embroidery.','photo-1588850561407-ed78c282e89b',25,false],
+ ['EdgeLab Essential Sweatshirt','edgelab-essential-sweatshirt','Apparel',16500,'EL-SWT-01','An easy layer in soft heavyweight fleece.','photo-1578681994506-b8f463449011',17,false],
+ ['The Ultimate Trading Journal','ultimate-trading-journal','Journals',7400,'EL-JRN-01','A focused daily practice for planning and reviewing trades.','photo-1544816155-12df9643f363',43,true],
+ ['Funded Trader Challenge Journal','funded-trader-journal','Journals',7900,'EL-JRN-02','A practical companion for challenge preparation and account management.','photo-1455390582262-044cdead277a',18,false],
+ ['Trading Psychology Journal','trading-psychology-journal','Journals',6900,'EL-JRN-03','Guided prompts to build awareness and consistency.','photo-1517842645767-c639042777db',24,false],
+ ['Daily Market Planner','daily-market-planner','Journals',5900,'EL-JRN-04','A simple weekly format for ideas, levels and lessons.','photo-1517842645767-c639042777db',37,false],
+ ['Trading Desk Mat','trading-desk-mat','Accessories',12500,'EL-ACC-01','Generous stitched desk surface for a focused setup.','photo-1523726491678-bf852e717f6a',19,true],
+ ['EdgeLab Ceramic Mug','edgelab-ceramic-mug','Accessories',4800,'EL-MUG-01','Balanced ceramic mug for the first coffee and final review.','photo-1514228742587-6b1558f36f74',32,false],
+ ['Risk Management Calculator','risk-management-calculator','Accessories',9200,'EL-ACC-02','Compact desk calculator for clear position sizing.','photo-1587145820266-a5951ee6f620',16,false],
+ ['Trader Keychain','trader-keychain','Accessories',2400,'EL-KEY-01','A small, durable everyday carry piece.','photo-1523275335684-37898b6baf30',50,false],
+ ['EdgeLab Water Bottle','edgelab-water-bottle','Accessories',6100,'EL-BOT-01','Reusable insulated bottle for long sessions.','photo-1602143407151-7111542de6e8',20,false],
+ ['Funded Trader Certificate Frame','funded-trader-certificate-frame','Funded Trader',14900,'EL-FND-01','A clean frame for the milestone you earned.','photo-1513519245088-0e12902e5a38',9,false],
+ ['First Payout Commemorative Frame','first-payout-frame','Funded Trader',15900,'EL-FND-02','Mark the moment you worked toward. Certificate not included.','photo-1513519245088-0e12902e5a38',8,false],
+ ['Trader Achievement Plaque','trader-achievement-plaque','Funded Trader',22500,'EL-FND-03','Personalised desk plaque for a meaningful achievement.','photo-1642790106117-e829e14a795f',6,false],
+ ['Market Structure Poster','market-structure-poster','Wall Art',11200,'EL-ART-01','A gallery-weight print exploring rhythm and structure.','photo-1611974789855-9c2a0a7236a3',11,true],
+ ['Candlestick Collection','candlestick-collection','Wall Art',12800,'EL-ART-02','A graphic series of considered market forms.','photo-1642790106117-e829e14a795f',13,false],
+ ['Bull vs Bear Wall Art','bull-bear-wall-art','Wall Art',13400,'EL-ART-03','A graphic study of two opposing forces on matte stock.','photo-1642790106117-e829e14a795f',10,false],
+ ['Trading Psychology Wall Print','trading-psychology-wall-print','Wall Art',9800,'EL-ART-04','A quiet reminder to trust the process.','photo-1611974789855-9c2a0a7236a3',12,false]
+];
+async function main(){for(const name of ['Apparel','Journals','Accessories','Funded Trader','Wall Art'])await db.category.upsert({where:{slug:name.toLowerCase().replaceAll(' ','-')},create:{name,slug:name.toLowerCase().replaceAll(' ','-'),description:`Thoughtful ${name.toLowerCase()} for your routine.`},update:{}});for(const [name,slug,category,price,sku,description,image,stock,featured]of rows){const c=await db.category.findUniqueOrThrow({where:{slug:String(category).toLowerCase().replaceAll(' ','-')}});await db.product.upsert({where:{slug:String(slug)},create:{name:String(name),slug:String(slug),categoryId:c.id,price:Number(price),sku:String(sku),description:String(description),image:`https://images.unsplash.com/${image}?auto=format&fit=crop&w=1000&q=85`,stock:Number(stock),featured:Boolean(featured)},update:{name:String(name),price:Number(price),description:String(description),image:`https://images.unsplash.com/${image}?auto=format&fit=crop&w=1000&q=85`,stock:Number(stock),featured:Boolean(featured)}})}console.log(`Seeded ${rows.length} EdgeLab products`)}main().finally(()=>db.$disconnect());
